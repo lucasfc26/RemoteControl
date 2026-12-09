@@ -71,7 +71,26 @@ describe('mensagens do controle', () => {
     const edit = r.message(21)!;
     expect(edit.uint(1)).toBe(3);
     expect(edit.uint(2)).toBe(7);
-    expect(edit.message(3)?.message(2)?.string(2)).toBe('abc');
+    const info = edit.message(3)!;
+    expect(info.uint(1)).toBe(1); // insert
+    const obj = info.message(2)!; // RemoteImeObject{start=1,end=2,value=3}
+    expect([obj.uint(1), obj.uint(2), obj.string(3)]).toEqual([3, 3, 'abc']);
+  });
+
+  it('decodifica remote_ime_key_inject com contadores do campo focado', () => {
+    const bytes = new ProtoWriter()
+      .message(20, (m) =>
+        m
+          .message(1, (a) => a.uint(1, 42).string(12, 'com.google.android.youtube.tv'))
+          .message(2, (t) => t.uint(1, 9)),
+      )
+      .finish();
+    expect(decodeRemoteMessage(bytes)).toEqual({
+      kind: 'imeKeyInject',
+      appPackage: 'com.google.android.youtube.tv',
+      imeCounter: 42,
+      fieldCounter: 9,
+    });
   });
 
   it('decodifica ping da TV', () => {

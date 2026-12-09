@@ -67,6 +67,7 @@ export class AndroidTVRemoteSession {
   private negotiated = 0;
   private info?: RemoteDeviceInfo;
   private ime?: { imeCounter: number; fieldCounter: number };
+  private imeFromKeyInject = { ime: false, field: false };
   private open = false;
   private closing = false;
   private watchdog?: ReturnType<typeof setTimeout>;
@@ -236,10 +237,24 @@ export class AndroidTVRemoteSession {
         this.events.emit('volume', { level: msg.level, max: msg.max, muted: msg.muted });
         break;
       case 'imeKeyInject':
+        // Contadores do campo focado vêm daqui (preferidos aos do batch_edit).
         if (msg.appPackage) this.events.emit('currentApp', msg.appPackage);
+        this.ime = { imeCounter: msg.imeCounter, fieldCounter: msg.fieldCounter };
+        this.imeFromKeyInject = { ime: msg.imeCounter !== 0, field: msg.fieldCounter !== 0 };
+        break;
+      case 'imeShowRequest':
+        if (msg.fieldCounter !== undefined) {
+          this.ime = { imeCounter: this.ime?.imeCounter ?? 0, fieldCounter: msg.fieldCounter };
+          this.imeFromKeyInject = { ime: this.imeFromKeyInject.ime, field: true };
+        }
         break;
       case 'imeBatchEdit':
-        this.ime = { imeCounter: msg.imeCounter, fieldCounter: msg.fieldCounter };
+        this.ime = {
+          imeCounter: this.imeFromKeyInject.ime ? (this.ime?.imeCounter ?? 0) : msg.imeCounter,
+          fieldCounter: this.imeFromKeyInject.field
+            ? (this.ime?.fieldCounter ?? 0)
+            : msg.fieldCounter,
+        };
         break;
       case 'error':
         console.warn('[AndroidTV] a TV informou erro em uma mensagem enviada');

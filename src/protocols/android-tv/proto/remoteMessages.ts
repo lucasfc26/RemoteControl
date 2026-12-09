@@ -52,9 +52,9 @@ export type DecodedRemoteMessage =
   | { kind: 'pingRequest'; val1: number }
   | { kind: 'start'; started: boolean }
   | { kind: 'volume'; level: number; max: number; muted: boolean }
-  | { kind: 'imeKeyInject'; appPackage: string }
+  | { kind: 'imeKeyInject'; appPackage: string; imeCounter: number; fieldCounter: number }
   | { kind: 'imeBatchEdit'; imeCounter: number; fieldCounter: number }
-  | { kind: 'imeShowRequest' }
+  | { kind: 'imeShowRequest'; fieldCounter?: number }
   | { kind: 'unknown'; fields: number[] };
 
 export interface ClientInfo {
@@ -103,23 +103,23 @@ export function encodeAppLinkLaunch(appLink: string): Uint8Array {
 }
 
 /**
- * Substitui o conteúdo do campo de texto focado na TV.
- * Estrutura conforme androidtvremote2 (`send_text`): edit_info.insert = 1 e
- * text_field_status com o texto e o cursor no final. [HIPÓTESE até teste na TCL]
+ * Insere texto no campo focado da TV (RemoteImeBatchEdit > RemoteEditInfo >
+ * RemoteImeObject{start=1, end=2, value=3}), cursor no fim do texto, como o
+ * `send_text` do androidtvremote2.
  */
 export function encodeImeBatchEdit(
   imeCounter: number,
   fieldCounter: number,
   text: string,
 ): Uint8Array {
-  const cursor = Math.max(text.length - 1, 0);
+  const cursor = text.length;
   return new ProtoWriter()
     .message(F.remoteImeBatchEdit, (m) =>
       m
         .uint(1, imeCounter)
         .uint(2, fieldCounter)
         .message(3, (e) =>
-          e.uint(1, 1).message(2, (s) => s.string(2, text).uint(3, cursor).uint(4, cursor)),
+          e.uint(1, 1).message(2, (o) => o.uint(1, cursor).uint(2, cursor).string(3, text)),
         ),
     )
     .finish();
@@ -157,13 +157,22 @@ export function decodeRemoteMessage(bytes: Uint8Array): DecodedRemoteMessage {
   }
 
   const imeKey = r.message(F.remoteImeKeyInject);
-  if (imeKey) return { kind: 'imeKeyInject', appPackage: imeKey.message(1)?.string(12) ?? '' };
+  if (imeKey) {
+    const app = imeKey.message(1);
+    return {
+      kind: 'imeKeyInject',
+      appPackage: app?.string(12) ?? '',
+      imeCounter: app?.uint(1) ?? 0,
+      fieldCounter: imeKey.message(2)?.uint(1) ?? 0,
+    };
+  }
 
   const imeEdit = r.message(F.remoteImeBatchEdit);
   if (imeEdit) {
     return { kind: 'imeBatchEdit', imeCounter: imeEdit.uint(1), fieldCounter: imeEdit.uint(2) };
   }
-  if (r.has(F.remoteImeShowRequest)) return { kind: 'imeShowRequest' };
+  const show = r.message(F.remoteImeShowRequest);
+  if (show) return { kind: 'imeShowRequest', fieldCounter: show.message(2)?.uint(1) };
 
   const error = r.message(F.remoteError);
   if (error) return { kind: 'error', value: error.bool(1) };

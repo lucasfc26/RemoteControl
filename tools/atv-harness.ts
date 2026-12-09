@@ -7,7 +7,7 @@
  *   npm run harness -- pair 192.168.0.50
  *   npm run harness -- info 192.168.0.50
  *   npm run harness -- key 192.168.0.50 HOME
- *   npm run harness -- key 192.168.0.50 VOLUME_UP --hold 1500
+ *   npm run harness -- key 192.168.0.50 VOLUME_UP --hold 1500   (--long usa START/END_LONG)
  *   npm run harness -- text 192.168.0.50 "netflix"
  *   npm run harness -- forget 192.168.0.50
  */
@@ -157,11 +157,22 @@ async function key() {
   }
   const hold = Number(flag('hold') ?? 0);
   await withConnection(async (p) => {
-    if (hold > 0) {
+    if (hold > 0 && args.includes('--long')) {
+      // START_LONG/END_LONG nativo (na TCL deixou o volume preso: só para diagnóstico).
       await p.sendKey(name, 'LONG_START');
       await new Promise((r) => setTimeout(r, hold));
       await p.sendKey(name, 'LONG_END');
-      log(`Enviado ${name} pressionado por ${hold} ms`);
+      log(`Enviado ${name} START_LONG/END_LONG por ${hold} ms`);
+    } else if (hold > 0) {
+      // Igual ao app: segurar = toques curtos repetidos a cada 180 ms.
+      const until = Date.now() + hold;
+      let n = 0;
+      while (Date.now() < until) {
+        await p.sendKey(name);
+        n++;
+        await new Promise((r) => setTimeout(r, 180));
+      }
+      log(`Enviado ${name} segurado por ${hold} ms (${n} repetições)`);
     } else {
       await p.sendKey(name);
       log(`Enviado ${name}`);

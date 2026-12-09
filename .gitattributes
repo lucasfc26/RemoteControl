@@ -1,0 +1,5 @@
+# Mesmas quebras de linha no Windows e no macOS.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

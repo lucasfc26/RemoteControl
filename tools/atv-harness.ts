@@ -128,7 +128,8 @@ async function withConnection<T>(
   try {
     return await fn(protocol);
   } finally {
-    await new Promise((r) => setTimeout(r, 500));
+    // Dá tempo de a TV processar o último comando antes de fechar.
+    await new Promise((r) => setTimeout(r, 1500));
     await protocol.disconnect();
   }
 }

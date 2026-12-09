@@ -119,6 +119,8 @@ export interface RemoteTvOptions {
   features?: number;
   vendor?: string;
   model?: string;
+  /** Atraso do remote_start após o set_active; null = nunca envia. */
+  startDelayMs?: number | null;
 }
 
 /** Lado TV do canal de controle: handshake, ping e registro das teclas recebidas. */
@@ -126,6 +128,9 @@ export function createRemoteTv(opts: RemoteTvOptions = {}) {
   const deframer = new MessageDeframer();
   const received: { keyCode: number; direction: number }[] = [];
   const pongs: number[] = [];
+  /** Como a TV real: teclas antes do remote_start são ignoradas. */
+  let started = false;
+  const dropped: number[] = [];
   const t = new MockTransport({
     onConnect: (tv) => {
       tv.deliver(
@@ -152,23 +157,30 @@ export function createRemoteTv(opts: RemoteTvOptions = {}) {
         if (r.has(1))
           tv.deliver(frame(new ProtoWriter().message(2, (m) => m.uint(1, 622)).finish()));
         else if (r.has(2)) {
-          tv.deliver(frame(new ProtoWriter().message(40, (m) => m.bool(1, true)).finish()));
-          tv.deliver(
-            frame(
-              new ProtoWriter()
-                .message(50, (m) => m.uint(6, 100).uint(7, 15).bool(8, false))
-                .finish(),
-            ),
-          );
+          const start = () => {
+            started = true;
+            tv.deliver(frame(new ProtoWriter().message(40, (m) => m.bool(1, true)).finish()));
+            tv.deliver(
+              frame(
+                new ProtoWriter()
+                  .message(50, (m) => m.uint(6, 100).uint(7, 15).bool(8, false))
+                  .finish(),
+              ),
+            );
+          };
+          const delay = opts.startDelayMs === undefined ? 0 : opts.startDelayMs;
+          if (delay === 0) start();
+          else if (delay !== null) setTimeout(start, delay);
         } else if (r.has(9)) pongs.push(r.message(9)!.uint(1));
         else if (r.has(10)) {
           const k = r.message(10)!;
-          received.push({ keyCode: k.uint(1), direction: k.uint(2) });
+          if (started) received.push({ keyCode: k.uint(1), direction: k.uint(2) });
+          else dropped.push(k.uint(1));
         }
       }
     },
   });
-  return Object.assign(t, { received, pongs });
+  return Object.assign(t, { received, pongs, dropped });
 }
 
 export function generateRsa(): { publicKey: KeyObject; privateKey: KeyObject } {

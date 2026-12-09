@@ -44,7 +44,14 @@ export interface RemoteSessionOptions {
   pinnedServerCertSha256: string;
   timeoutMs: number;
   inactivityTimeoutMs?: number;
+  /**
+   * Quanto esperar pelo remote_start depois do set_active. A TV só aplica
+   * teclas depois de enviar remote_start; se ele não vier, segue mesmo assim.
+   */
+  startGraceMs?: number;
 }
+
+const DEFAULT_START_GRACE_MS = 3000;
 
 export class AndroidTVRemoteSession {
   readonly events = new Emitter<RemoteSessionEvents>();
@@ -56,6 +63,7 @@ export class AndroidTVRemoteSession {
   private open = false;
   private closing = false;
   private watchdog?: ReturnType<typeof setTimeout>;
+  private startGrace?: ReturnType<typeof setTimeout>;
   private unsubscribers: (() => void)[] = [];
 
   constructor(
@@ -131,6 +139,7 @@ export class AndroidTVRemoteSession {
     this.closing = true;
     this.open = false;
     if (this.watchdog) clearTimeout(this.watchdog);
+    if (this.startGrace) clearTimeout(this.startGrace);
     this.ready?.reject(error ?? new ProtocolError('Conexão encerrada.', 'NOT_CONNECTED'));
     this.unsubscribers.forEach((u) => u());
     this.unsubscribers = [];
@@ -194,14 +203,20 @@ export class AndroidTVRemoteSession {
         break;
       case 'setActive':
         await this.send(encodeRemoteSetActive(this.negotiated));
-        // Handshake concluído do lado do cliente.
-        this.ready?.resolve();
+        // Como no androidtvremote2, o controle só fica pronto no remote_start:
+        // teclas enviadas antes dele podem ser descartadas pela TV.
+        if (!this.startGrace)
+          this.startGrace = setTimeout(
+            () => this.ready?.resolve(),
+            this.options.startGraceMs ?? DEFAULT_START_GRACE_MS,
+          );
         break;
       case 'pingRequest':
         await this.send(encodePingResponse(msg.val1));
         break;
       case 'start':
         this.events.emit('power', msg.started);
+        if (this.startGrace) clearTimeout(this.startGrace);
         this.ready?.resolve();
         break;
       case 'volume':

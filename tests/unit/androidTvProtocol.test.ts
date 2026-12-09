@@ -109,6 +109,36 @@ describe('AndroidTVProtocol', () => {
     await expect(protocol.sendText('abc')).rejects.toMatchObject({ code: 'UNSUPPORTED_COMMAND' });
   });
 
+  it('só fica pronto no remote_start: nenhuma tecla é perdida', async () => {
+    const tv = createRemoteTv({ startDelayMs: 60 });
+    const session = new AndroidTVRemoteSession(tv, {
+      host: 'h',
+      clientIdentityAlias: 'a',
+      pinnedServerCertSha256: PIN,
+      timeoutMs: 1000,
+    });
+    await session.connect();
+    await session.sendKey(3, 3);
+    await flush();
+    expect(tv.dropped).toEqual([]);
+    expect(tv.received).toEqual([{ keyCode: 3, direction: 3 }]);
+    await session.close();
+  });
+
+  it('segue sem remote_start depois do tempo de tolerância', async () => {
+    const tv = createRemoteTv({ startDelayMs: null });
+    const session = new AndroidTVRemoteSession(tv, {
+      host: 'h',
+      clientIdentityAlias: 'a',
+      pinnedServerCertSha256: PIN,
+      timeoutMs: 1000,
+      startGraceMs: 30,
+    });
+    await expect(session.connect()).resolves.toBeUndefined();
+    expect(session.isOpen).toBe(true);
+    await session.close();
+  });
+
   it('responde aos pings da TV', async () => {
     const tv = createRemoteTv();
     const session = new AndroidTVRemoteSession(tv, {

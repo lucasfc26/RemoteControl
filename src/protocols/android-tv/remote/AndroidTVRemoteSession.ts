@@ -49,9 +49,16 @@ export interface RemoteSessionOptions {
    * teclas depois de enviar remote_start; se ele não vier, segue mesmo assim.
    */
   startGraceMs?: number;
+  /**
+   * Espera adicional depois do remote_start. Na TCL 50P635 uma tecla enviada
+   * imediatamente após o remote_start foi ignorada; com 250 ms ou mais, sempre
+   * aplicada (teste real, 2026-12-09).
+   */
+  startSettleMs?: number;
 }
 
 const DEFAULT_START_GRACE_MS = 3000;
+const DEFAULT_START_SETTLE_MS = 400;
 
 export class AndroidTVRemoteSession {
   readonly events = new Emitter<RemoteSessionEvents>();
@@ -217,7 +224,13 @@ export class AndroidTVRemoteSession {
       case 'start':
         this.events.emit('power', msg.started);
         if (this.startGrace) clearTimeout(this.startGrace);
-        this.ready?.resolve();
+        if (this.ready) {
+          const ready = this.ready;
+          this.startGrace = setTimeout(
+            () => ready.resolve(),
+            this.options.startSettleMs ?? DEFAULT_START_SETTLE_MS,
+          );
+        }
         break;
       case 'volume':
         this.events.emit('volume', { level: msg.level, max: msg.max, muted: msg.muted });

@@ -121,6 +121,8 @@ export interface RemoteTvOptions {
   model?: string;
   /** Atraso do remote_start após o set_active; null = nunca envia. */
   startDelayMs?: number | null;
+  /** Como a TCL real: ignora teclas por este tempo após o remote_start. */
+  ignoreKeysAfterStartMs?: number;
 }
 
 /** Lado TV do canal de controle: handshake, ping e registro das teclas recebidas. */
@@ -158,7 +160,9 @@ export function createRemoteTv(opts: RemoteTvOptions = {}) {
           tv.deliver(frame(new ProtoWriter().message(2, (m) => m.uint(1, 622)).finish()));
         else if (r.has(2)) {
           const start = () => {
-            started = true;
+            const ignore = opts.ignoreKeysAfterStartMs ?? 0;
+            if (ignore > 0) setTimeout(() => (started = true), ignore);
+            else started = true;
             tv.deliver(frame(new ProtoWriter().message(40, (m) => m.bool(1, true)).finish()));
             tv.deliver(
               frame(

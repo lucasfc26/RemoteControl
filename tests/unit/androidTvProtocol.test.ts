@@ -110,7 +110,7 @@ describe('AndroidTVProtocol', () => {
   });
 
   it('só fica pronto no remote_start: nenhuma tecla é perdida', async () => {
-    const tv = createRemoteTv({ startDelayMs: 60 });
+    const tv = createRemoteTv({ startDelayMs: 60, ignoreKeysAfterStartMs: 150 });
     const session = new AndroidTVRemoteSession(tv, {
       host: 'h',
       clientIdentityAlias: 'a',
@@ -162,6 +162,7 @@ describe('AndroidTVProtocol', () => {
       pinnedServerCertSha256: PIN,
       timeoutMs: 1000,
       inactivityTimeoutMs: 50,
+      startSettleMs: 0,
     });
     const closed = new Promise((r) => session.events.on('closed', r));
     await session.connect();
@@ -180,7 +181,8 @@ describe('AndroidTVProtocol', () => {
     protocol.onStateChange((s) => states.push(s));
     await protocol.connect();
     created[0]!.drop(new TransportError('queda', 'UNREACHABLE'));
-    await new Promise((r) => setTimeout(r, 100));
+    // inclui a espera pós-remote_start (startSettleMs)
+    await new Promise((r) => setTimeout(r, 700));
     expect(protocol.isConnected()).toBe(true);
     expect(created).toHaveLength(2);
     expect(states).toEqual(['connecting', 'connected', 'reconnecting', 'connected']);

@@ -223,7 +223,9 @@ export class AndroidTVRemoteSession {
 
   private handleClose(error?: TransportError): void {
     if (this.closing) return;
-    void this.close(error ? mapConnectError(error) : new ProtocolError('A TV encerrou a conexão.', 'NETWORK'));
+    void this.close(
+      error ? mapConnectError(error) : new ProtocolError('A TV encerrou a conexão.', 'NETWORK'),
+    );
   }
 }
 
@@ -235,9 +237,13 @@ function mapConnectError(e: unknown): ProtocolError {
   if (e && typeof e === 'object' && (e as { name?: string }).name === 'TransportError') {
     const code = (e as TransportError).code;
     if (code === 'TLS' || code === 'RESET') {
-      return new ProtocolError('A TV não reconhece este aparelho. É preciso parear.', 'PAIRING_REQUIRED', {
-        cause: e,
-      });
+      return new ProtocolError(
+        'A TV não reconhece este aparelho. É preciso parear.',
+        'PAIRING_REQUIRED',
+        {
+          cause: e,
+        },
+      );
     }
   }
   return toProtocolError(e);

@@ -4,22 +4,22 @@ _Definida na Etapa 1 (09/12/2026). Versões finais fixadas na Etapa 3 (seção 4
 
 ## 1. Ambiente inspecionado (Windows, somente leitura)
 
-| Item | Situação | Impacto |
-|---|---|---|
-| Windows 11 Pro (build 26300) | OK | — |
-| PowerShell 5.1 (pwsh 7 ausente) | OK | Comandos da documentação serão compatíveis com 5.1 |
-| Node 24.19.0 / npm 11.17 | OK | Atende o mínimo do Expo SDK 58 (Node 24.3+) |
-| pnpm 11.22 | presente | Vamos usar **npm** (menos atrito com Expo/EAS) |
-| git 2.55 | OK | — |
-| Python 3.12 | OK | Opcional: ferramenta de diagnóstico mDNS |
-| Expo CLI / EAS CLI | ausentes | Não precisam de instalação global (`npx expo`, `npx eas-cli`) |
-| Android SDK / adb | ausentes | Irrelevante: alvo é iOS. ADB não será usado |
-| JDK 26 | presente | Irrelevante para iOS |
-| Watchman | ausente | Não necessário no Windows |
-| Rede do PC | **Ethernet** (sem Wi-Fi) | OK se o roteador for o mesmo da TV/iPhone |
-| Firewall | ativo (Domain/Private/Public) | Pode bloquear Metro (8081) para o iPhone: regra de entrada ou `--tunnel` |
-| Disco D: | 93 GB livres | OK |
-| Pasta `D:\Workspace\RemoteControl` | vazia, sem git | Projeto começa do zero |
+| Item                               | Situação                      | Impacto                                                                  |
+| ---------------------------------- | ----------------------------- | ------------------------------------------------------------------------ |
+| Windows 11 Pro (build 26300)       | OK                            | —                                                                        |
+| PowerShell 5.1 (pwsh 7 ausente)    | OK                            | Comandos da documentação serão compatíveis com 5.1                       |
+| Node 24.19.0 / npm 11.17           | OK                            | Atende o mínimo do Expo SDK 58 (Node 24.3+)                              |
+| pnpm 11.22                         | presente                      | Vamos usar **npm** (menos atrito com Expo/EAS)                           |
+| git 2.55                           | OK                            | —                                                                        |
+| Python 3.12                        | OK                            | Opcional: ferramenta de diagnóstico mDNS                                 |
+| Expo CLI / EAS CLI                 | ausentes                      | Não precisam de instalação global (`npx expo`, `npx eas-cli`)            |
+| Android SDK / adb                  | ausentes                      | Irrelevante: alvo é iOS. ADB não será usado                              |
+| JDK 26                             | presente                      | Irrelevante para iOS                                                     |
+| Watchman                           | ausente                       | Não necessário no Windows                                                |
+| Rede do PC                         | **Ethernet** (sem Wi-Fi)      | OK se o roteador for o mesmo da TV/iPhone                                |
+| Firewall                           | ativo (Domain/Private/Public) | Pode bloquear Metro (8081) para o iPhone: regra de entrada ou `--tunnel` |
+| Disco D:                           | 93 GB livres                  | OK                                                                       |
+| Pasta `D:\Workspace\RemoteControl` | vazia, sem git                | Projeto começa do zero                                                   |
 
 Não inspecionado (precisa ser confirmado por você): versão do macOS/Xcode no MacBook Air, versão do iOS do iPhone e se a conta Apple Developer é **gratuita ou paga** (ver seção 6).
 
@@ -77,38 +77,38 @@ Escolhe por **serviços detectados**, nunca pela marca: ex. `_androidtvremote2._
 
 ## 4. Stack e decisões de dependências
 
-| Necessidade | Escolha | Justificativa |
-|---|---|---|
-| Base | Expo (SDK mais recente estável compatível com o restante, hoje 58 / RN 0.88) + Development Build | Exigido; módulos nativos |
-| Navegação | Expo Router | Exigido |
-| Estilo | NativeWind **v4 estável** | v5 ainda é pré-release ("not intended for production"). Se v4 não suportar o SDK 58, uso o SDK anterior. Decisão final verificada com `npx expo install --check` na Etapa 3 |
-| Estado | Zustand | Exigido |
-| Armazenamento | `expo-sqlite` (kv-store) | 1ª parte do Expo, sem dependência nativa extra; MMKV v4 exige Nitro Modules |
-| Segredos | Keychain via módulo Swift próprio | A identidade TLS precisa existir como `SecIdentity` no Keychain; `expo-secure-store` não guarda certificados/identidades |
-| Protobuf | `@bufbuild/protobuf` + código gerado dos `.proto` | TS puro, tipado, sem reflexão em runtime |
-| Animação/gestos | Reanimated + Gesture Handler | Exigido; long-press com START_LONG/END_LONG |
-| Ícones | lucide-react-native | Exigido |
-| Validação | Zod (dados persistidos e entrada manual de IP) | Exigido |
-| Haptics | expo-haptics | Feedback tátil |
-| Testes | Jest (`jest-expo`) | Exigido |
-| Nativo | **Um** módulo Expo local `modules/smart-remote-native` (Swift) | Transporte TLS, Keychain/certificados, Bonjour |
+| Necessidade     | Escolha                                                                                          | Justificativa                                                                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base            | Expo (SDK mais recente estável compatível com o restante, hoje 58 / RN 0.88) + Development Build | Exigido; módulos nativos                                                                                                                                                    |
+| Navegação       | Expo Router                                                                                      | Exigido                                                                                                                                                                     |
+| Estilo          | NativeWind **v4 estável**                                                                        | v5 ainda é pré-release ("not intended for production"). Se v4 não suportar o SDK 58, uso o SDK anterior. Decisão final verificada com `npx expo install --check` na Etapa 3 |
+| Estado          | Zustand                                                                                          | Exigido                                                                                                                                                                     |
+| Armazenamento   | `expo-sqlite` (kv-store)                                                                         | 1ª parte do Expo, sem dependência nativa extra; MMKV v4 exige Nitro Modules                                                                                                 |
+| Segredos        | Keychain via módulo Swift próprio                                                                | A identidade TLS precisa existir como `SecIdentity` no Keychain; `expo-secure-store` não guarda certificados/identidades                                                    |
+| Protobuf        | `@bufbuild/protobuf` + código gerado dos `.proto`                                                | TS puro, tipado, sem reflexão em runtime                                                                                                                                    |
+| Animação/gestos | Reanimated + Gesture Handler                                                                     | Exigido; long-press com START_LONG/END_LONG                                                                                                                                 |
+| Ícones          | lucide-react-native                                                                              | Exigido                                                                                                                                                                     |
+| Validação       | Zod (dados persistidos e entrada manual de IP)                                                   | Exigido                                                                                                                                                                     |
+| Haptics         | expo-haptics                                                                                     | Feedback tátil                                                                                                                                                              |
+| Testes          | Jest (`jest-expo`)                                                                               | Exigido                                                                                                                                                                     |
+| Nativo          | **Um** módulo Expo local `modules/smart-remote-native` (Swift)                                   | Transporte TLS, Keychain/certificados, Bonjour                                                                                                                              |
 
 Rejeitadas: `react-native-androidtv-remote` (exige fork não mesclado de `react-native-tcp-sockets` via patch-package); `react-native-tcp-sockets` (não suporta identidade de cliente do Keychain); biblioteca Swift `AndroidTVRemoteControl` (MIT, ativa) fica como **referência** de implementação, mas colocaria a lógica em Swift, intestável no Windows. ADB: não viável a partir do iPhone e exige modo desenvolvedor; fora do escopo.
 
 ### 4.1 Versões instaladas (Etapa 3)
 
-| Pacote | Versão |
-|---|---|
-| expo | 58.1.x (React Native 0.88.2, React 19.3) |
-| expo-router | 58.0.x |
-| typescript | 6.0 (strict + noUncheckedIndexedAccess) |
-| nativewind / tailwindcss | 4.2.7 / 3.4 |
-| react-native-reanimated / worklets | 4.7.1 / 0.13 |
-| react-native-gesture-handler | 3.3 |
-| expo-sqlite | 58.0.x (kv-store para metadados) |
-| zustand / zod | 5.1 / 4.6 |
-| lucide-react-native (+ react-native-svg) | 1.89 / 15.16 |
-| jest / jest-expo | 30 / 58 |
+| Pacote                                   | Versão                                   |
+| ---------------------------------------- | ---------------------------------------- |
+| expo                                     | 58.1.x (React Native 0.88.2, React 19.3) |
+| expo-router                              | 58.0.x                                   |
+| typescript                               | 6.0 (strict + noUncheckedIndexedAccess)  |
+| nativewind / tailwindcss                 | 4.2.7 / 3.4                              |
+| react-native-reanimated / worklets       | 4.7.1 / 0.13                             |
+| react-native-gesture-handler             | 3.3                                      |
+| expo-sqlite                              | 58.0.x (kv-store para metadados)         |
+| zustand / zod                            | 5.1 / 4.6                                |
+| lucide-react-native (+ react-native-svg) | 1.89 / 15.16                             |
+| jest / jest-expo                         | 30 / 58                                  |
 
 Requisitos do Expo SDK 58: Node 22.13+ (ou 24.3+), iOS 16.4+, Xcode 26.4+.
 `@bufbuild/protobuf` será adicionado só na Etapa 6, quando houver código que o use.
@@ -120,7 +120,8 @@ Mantida a proposta da especificação, com estes ajustes:
 - `src/app/remote/[deviceId].tsx` e `src/app/devices/details.tsx` → `src/app/devices/[deviceId]/settings.tsx` para seguir o padrão de rotas dinâmicas.
 - `src/protocols/android-tv/` ganha `proto/` (`.proto` + gerados), `pairing/` e `remote/`.
 - `native/ios/` → `modules/smart-remote-native/ios/` (padrão de módulo Expo local, compilado automaticamente no `prebuild`).
-- `tools/atv-harness/` → script Node para testar o protocolo contra a TV a partir do Windows.
+- `tools/atv-harness.ts` (+ `tools/node/`) → script Node para testar o protocolo contra a TV a partir do Windows.
+- `.github/workflows/ci.yml` → regressão (`npm run check`) em Ubuntu e Windows a cada push e PR.
 - `tests/integration/real-device/` → testes reais, desligados por padrão, ligados com variável `TV_HOST`.
 
 ## 6. Pontos de iOS que afetam o desenho

@@ -17,20 +17,34 @@ const arr = (u: Uint8Array) => Array.from(u);
 
 describe('mensagens de pareamento', () => {
   it('PairingOption igual ao vetor publicado', () => {
-    expect(arr(encodePairingOption())).toEqual([8, 2, 16, 200, 1, 162, 1, 8, 10, 4, 8, 3, 16, 6, 24, 1]);
+    expect(arr(encodePairingOption())).toEqual([
+      8, 2, 16, 200, 1, 162, 1, 8, 10, 4, 8, 3, 16, 6, 24, 1,
+    ]);
   });
 
   it('PairingConfiguration igual ao vetor publicado', () => {
-    expect(arr(encodePairingConfiguration())).toEqual([8, 2, 16, 200, 1, 242, 1, 8, 10, 4, 8, 3, 16, 6, 16, 1]);
+    expect(arr(encodePairingConfiguration())).toEqual([
+      8, 2, 16, 200, 1, 242, 1, 8, 10, 4, 8, 3, 16, 6, 16, 1,
+    ]);
   });
 
   it('PairingRequest segue o formato publicado', () => {
     const service = 'info.kodono.assistant';
     const client = 'interface web';
     const expected = [
-      8, 2, 16, 200, 1, 82, 2 + service.length + 2 + client.length,
-      10, service.length, ...utf8Encode(service),
-      18, client.length, ...utf8Encode(client),
+      8,
+      2,
+      16,
+      200,
+      1,
+      82,
+      2 + service.length + 2 + client.length,
+      10,
+      service.length,
+      ...utf8Encode(service),
+      18,
+      client.length,
+      ...utf8Encode(client),
     ];
     expect(arr(encodePairingRequest(service, client))).toEqual(expected);
   });

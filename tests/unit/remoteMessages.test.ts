@@ -17,9 +17,31 @@ const arr = (u: Uint8Array) => Array.from(u);
 describe('mensagens do controle', () => {
   it('remote_configure segue o vetor publicado (36 bytes, pacote de 15 caracteres)', () => {
     const pkg = 'androidtvremote';
-    const bytes = encodeRemoteConfigure(622, { model: '', vendor: '', packageName: pkg, appVersion: '1.0.0' });
+    const bytes = encodeRemoteConfigure(622, {
+      model: '',
+      vendor: '',
+      packageName: pkg,
+      appVersion: '1.0.0',
+    });
     expect(arr(bytes)).toEqual([
-      10, 34, 8, 238, 4, 18, 29, 24, 1, 34, 1, 49, 42, 15, ...utf8Encode(pkg), 50, 5, ...utf8Encode('1.0.0'),
+      10,
+      34,
+      8,
+      238,
+      4,
+      18,
+      29,
+      24,
+      1,
+      34,
+      1,
+      49,
+      42,
+      15,
+      ...utf8Encode(pkg),
+      50,
+      5,
+      ...utf8Encode('1.0.0'),
     ]);
     expect(bytes.length).toBe(36);
   });
@@ -53,12 +75,17 @@ describe('mensagens do controle', () => {
   });
 
   it('decodifica ping da TV', () => {
-    expect(decodeRemoteMessage(Uint8Array.of(66, 6, 8, 25, 16, 186, 223, 1))).toEqual({ kind: 'pingRequest', val1: 25 });
+    expect(decodeRemoteMessage(Uint8Array.of(66, 6, 8, 25, 16, 186, 223, 1))).toEqual({
+      kind: 'pingRequest',
+      val1: 25,
+    });
   });
 
   it('decodifica remote_configure da TV com dados do aparelho', () => {
     const bytes = new ProtoWriter()
-      .message(1, (m) => m.uint(1, 622).message(2, (d) => d.string(1, '50P635').string(2, 'TCL').string(6, '5.0')))
+      .message(1, (m) =>
+        m.uint(1, 622).message(2, (d) => d.string(1, '50P635').string(2, 'TCL').string(6, '5.0')),
+      )
       .finish();
     expect(decodeRemoteMessage(bytes)).toEqual({
       kind: 'configure',
@@ -68,8 +95,13 @@ describe('mensagens do controle', () => {
   });
 
   it('decodifica ligado e volume', () => {
-    expect(decodeRemoteMessage(Uint8Array.of(194, 2, 2, 8, 1))).toEqual({ kind: 'start', started: true });
-    const vol = new ProtoWriter().message(50, (m) => m.uint(6, 100).uint(7, 12).bool(8, true)).finish();
+    expect(decodeRemoteMessage(Uint8Array.of(194, 2, 2, 8, 1))).toEqual({
+      kind: 'start',
+      started: true,
+    });
+    const vol = new ProtoWriter()
+      .message(50, (m) => m.uint(6, 100).uint(7, 12).bool(8, true))
+      .finish();
     expect(decodeRemoteMessage(vol)).toEqual({ kind: 'volume', level: 12, max: 100, muted: true });
   });
 

@@ -57,12 +57,17 @@ async function discover() {
       if (seen.has(key)) return;
       seen.add(key);
       const ipv4 = (svc.addresses ?? []).filter((a) => /^\d+\.\d+\.\d+\.\d+$/.test(a));
-      log(`${type}  "${svc.name}"  ${ipv4.join(', ') || svc.host}:${svc.port}  TXT=${JSON.stringify(svc.txt ?? {})}`);
+      log(
+        `${type}  "${svc.name}"  ${ipv4.join(', ') || svc.host}:${svc.port}  TXT=${JSON.stringify(svc.txt ?? {})}`,
+      );
     });
   }
   await new Promise((r) => setTimeout(r, seconds * 1000));
   bonjour.destroy();
-  if (seen.size === 0) log('Nenhum serviço encontrado. Confira se o PC e a TV estão na mesma rede e se o firewall permite mDNS (UDP 5353).');
+  if (seen.size === 0)
+    log(
+      'Nenhum serviço encontrado. Confira se o PC e a TV estão na mesma rede e se o firewall permite mDNS (UDP 5353).',
+    );
 }
 
 async function readCode(): Promise<string> {
@@ -111,7 +116,9 @@ async function pair() {
   }
 }
 
-async function withConnection<T>(fn: (p: ReturnType<typeof createNodeProtocol>['protocol']) => Promise<T>): Promise<T> {
+async function withConnection<T>(
+  fn: (p: ReturnType<typeof createNodeProtocol>['protocol']) => Promise<T>,
+): Promise<T> {
   const host = hostArg();
   const { protocol } = createNodeProtocol(host);
   protocol.onStateChange((s, e) => log(`estado: ${s}${e ? ` (${e.message})` : ''}`));
@@ -131,8 +138,12 @@ async function info() {
     await new Promise((r) => setTimeout(r, 1500));
     const di = await p.getDeviceInfo();
     const caps = p.getCapabilities();
-    log(`Fabricante: ${di.manufacturer ?? '?'}  Modelo: ${di.model ?? '?'}  Versão do serviço: ${di.softwareVersion ?? '?'}`);
-    log(`Recursos: teclas=${caps.keys.size > 0} longPress=${caps.longPress} texto=${caps.textInput} apps=${caps.appLaunch} volume=${caps.volumeState} energia=${caps.powerState}`);
+    log(
+      `Fabricante: ${di.manufacturer ?? '?'}  Modelo: ${di.model ?? '?'}  Versão do serviço: ${di.softwareVersion ?? '?'}`,
+    );
+    log(
+      `Recursos: teclas=${caps.keys.size > 0} longPress=${caps.longPress} texto=${caps.textInput} apps=${caps.appLaunch} volume=${caps.volumeState} energia=${caps.powerState}`,
+    );
     log(`Ligada: ${String(p.isPoweredOn())}  Volume: ${JSON.stringify(p.getVolume())}`);
   });
 }
@@ -178,7 +189,9 @@ const commands: Record<string, () => Promise<void>> = { discover, pair, info, ke
 
 const run = command ? commands[command] : undefined;
 if (!run) {
-  console.log('Comandos: discover [segundos] | pair <ip> | info <ip> | key <ip> <TECLA> [--hold ms] | text <ip> "texto" | forget <ip>');
+  console.log(
+    'Comandos: discover [segundos] | pair <ip> | info <ip> | key <ip> <TECLA> [--hold ms] | text <ip> "texto" | forget <ip>',
+  );
   process.exit(command ? 2 : 0);
 } else {
   run()

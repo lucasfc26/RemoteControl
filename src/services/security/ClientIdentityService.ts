@@ -1,4 +1,9 @@
-import { createSelfSignedCertificate, parsePkcs1PublicKey, rsaPublicKeyFromCertificate, type RsaPublicKey } from '@/protocols/android-tv/crypto/x509';
+import {
+  createSelfSignedCertificate,
+  parsePkcs1PublicKey,
+  rsaPublicKeyFromCertificate,
+  type RsaPublicKey,
+} from '@/protocols/android-tv/crypto/x509';
 
 import type { ClientKeyProvider } from './ports';
 

@@ -6,7 +6,11 @@ import { createHash, generateKeyPairSync, sign } from 'crypto';
 import * as net from 'net';
 import * as tls from 'tls';
 
-import { certificateToPem, createSelfSignedCertificate, parsePkcs1PublicKey } from '@/protocols/android-tv/crypto/x509';
+import {
+  certificateToPem,
+  createSelfSignedCertificate,
+  parsePkcs1PublicKey,
+} from '@/protocols/android-tv/crypto/x509';
 import { bytesToBase64 } from '@/utils/bytes';
 
 import { NodeTlsTransport } from '../../tools/node/NodeTlsTransport';
@@ -15,7 +19,9 @@ async function makeIdentity(cn: string) {
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const der = await createSelfSignedCertificate({
     commonName: cn,
-    publicKey: parsePkcs1PublicKey(new Uint8Array(publicKey.export({ format: 'der', type: 'pkcs1' }))),
+    publicKey: parsePkcs1PublicKey(
+      new Uint8Array(publicKey.export({ format: 'der', type: 'pkcs1' })),
+    ),
     serialNumber: Uint8Array.of(1, 2, 3),
     notBefore: new Date(Date.now() - 1000),
     notAfter: new Date(Date.now() + 86400_000),
@@ -50,7 +56,8 @@ beforeAll(async () => {
 
 afterAll(() => new Promise<void>((r) => server.close(() => r())));
 
-const transport = () => new NodeTlsTransport(async () => ({ keyPem: clientId.keyPem, certPem: clientId.certPem }));
+const transport = () =>
+  new NodeTlsTransport(async () => ({ keyPem: clientId.keyPem, certPem: clientId.certPem }));
 const pin = () => createHash('sha256').update(serverId.der).digest('hex');
 
 describe('NodeTlsTransport', () => {
@@ -59,7 +66,9 @@ describe('NodeTlsTransport', () => {
     await t.connect({ host: '127.0.0.1', port, clientIdentityAlias: 'x', timeoutMs: 3000 });
     expect(Buffer.from(t.getPeerCertificate()!).equals(Buffer.from(serverId.der))).toBe(true);
     await new Promise((r) => setTimeout(r, 50));
-    expect(lastClientCert && Buffer.from(lastClientCert).equals(Buffer.from(clientId.der))).toBe(true);
+    expect(lastClientCert && Buffer.from(lastClientCert).equals(Buffer.from(clientId.der))).toBe(
+      true,
+    );
     await t.close();
   });
 
@@ -67,7 +76,13 @@ describe('NodeTlsTransport', () => {
     const t = transport();
     const received: number[] = [];
     t.onData((c) => received.push(...c));
-    await t.connect({ host: '127.0.0.1', port, clientIdentityAlias: 'x', timeoutMs: 3000, pinnedServerCertSha256: pin() });
+    await t.connect({
+      host: '127.0.0.1',
+      port,
+      clientIdentityAlias: 'x',
+      timeoutMs: 3000,
+      pinnedServerCertSha256: pin(),
+    });
     await t.write(Uint8Array.of(1, 2, 3));
     await new Promise((r) => setTimeout(r, 50));
     expect(received).toEqual([1, 2, 3]);
@@ -77,7 +92,13 @@ describe('NodeTlsTransport', () => {
   it('recusa certificado diferente do fixado', async () => {
     const t = transport();
     await expect(
-      t.connect({ host: '127.0.0.1', port, clientIdentityAlias: 'x', timeoutMs: 3000, pinnedServerCertSha256: '00'.repeat(32) }),
+      t.connect({
+        host: '127.0.0.1',
+        port,
+        clientIdentityAlias: 'x',
+        timeoutMs: 3000,
+        pinnedServerCertSha256: '00'.repeat(32),
+      }),
     ).rejects.toMatchObject({ code: 'CERT_MISMATCH' });
   });
 
@@ -87,7 +108,12 @@ describe('NodeTlsTransport', () => {
     const closedPort = (free.address() as net.AddressInfo).port;
     await new Promise<void>((r) => free.close(() => r()));
     await expect(
-      transport().connect({ host: '127.0.0.1', port: closedPort, clientIdentityAlias: 'x', timeoutMs: 3000 }),
+      transport().connect({
+        host: '127.0.0.1',
+        port: closedPort,
+        clientIdentityAlias: 'x',
+        timeoutMs: 3000,
+      }),
     ).rejects.toMatchObject({ code: 'REFUSED' });
   });
 
@@ -95,7 +121,8 @@ describe('NodeTlsTransport', () => {
     const t = transport();
     await t.connect({ host: '127.0.0.1', port, clientIdentityAlias: 'x', timeoutMs: 3000 });
     const closed = new Promise((r) => t.onClose(r));
-    for (const c of await new Promise<tls.TLSSocket[]>((r) => server.getConnections(() => r([])))) c.destroy();
+    for (const c of await new Promise<tls.TLSSocket[]>((r) => server.getConnections(() => r([]))))
+      c.destroy();
     await t.close();
     await expect(closed).resolves.toBeUndefined();
   });

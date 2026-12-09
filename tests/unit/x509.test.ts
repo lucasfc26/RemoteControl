@@ -19,7 +19,9 @@ describe('certificado autoassinado do cliente', () => {
     expect(cert.subject).toContain('CN=Smart Remote');
     expect(cert.issuer).toBe(cert.subject);
     expect(cert.publicKey.equals(publicKey)).toBe(true);
-    expect(new Date(cert.validTo).getTime()).toBeGreaterThan(Date.now() + 10 * 365 * 24 * 3600 * 1000);
+    expect(new Date(cert.validTo).getTime()).toBeGreaterThan(
+      Date.now() + 10 * 365 * 24 * 3600 * 1000,
+    );
   });
 
   it('reutiliza a identidade existente', async () => {

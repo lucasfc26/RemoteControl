@@ -67,15 +67,17 @@ export interface ClientInfo {
 export function encodeRemoteConfigure(features: number, client: ClientInfo): Uint8Array {
   return new ProtoWriter()
     .message(F.remoteConfigure, (m) =>
-      m.uint(1, features).message(2, (d) =>
-        d
-          .string(1, client.model)
-          .string(2, client.vendor)
-          .uint(3, 1)
-          .string(4, '1')
-          .string(5, client.packageName)
-          .string(6, client.appVersion),
-      ),
+      m
+        .uint(1, features)
+        .message(2, (d) =>
+          d
+            .string(1, client.model)
+            .string(2, client.vendor)
+            .uint(3, 1)
+            .string(4, '1')
+            .string(5, client.packageName)
+            .string(6, client.appVersion),
+        ),
     )
     .finish();
 }
@@ -105,7 +107,11 @@ export function encodeAppLinkLaunch(appLink: string): Uint8Array {
  * Estrutura conforme androidtvremote2 (`send_text`): edit_info.insert = 1 e
  * text_field_status com o texto e o cursor no final. [HIPÓTESE até teste na TCL]
  */
-export function encodeImeBatchEdit(imeCounter: number, fieldCounter: number, text: string): Uint8Array {
+export function encodeImeBatchEdit(
+  imeCounter: number,
+  fieldCounter: number,
+  text: string,
+): Uint8Array {
   const cursor = Math.max(text.length - 1, 0);
   return new ProtoWriter()
     .message(F.remoteImeBatchEdit, (m) =>

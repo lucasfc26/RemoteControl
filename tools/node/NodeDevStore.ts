@@ -15,7 +15,8 @@ import { bytesToBase64 } from '@/utils/bytes';
 
 import type { PemIdentity } from './NodeTlsTransport';
 
-export const DEV_DIR = process.env.SMART_REMOTE_DEV_DIR ?? path.join(os.homedir(), '.smart-remote-dev');
+export const DEV_DIR =
+  process.env.SMART_REMOTE_DEV_DIR ?? path.join(os.homedir(), '.smart-remote-dev');
 
 const safe = (alias: string) => alias.replace(/[^a-zA-Z0-9._-]/g, '_');
 
@@ -38,8 +39,14 @@ export class NodeFileKeyProvider implements ClientKeyProvider {
   }
 
   async generateKeyPair(alias: string): Promise<Uint8Array> {
-    const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048, publicExponent: 0x10001 });
-    await writePrivate(this.keyFile(alias), privateKey.export({ format: 'pem', type: 'pkcs8' }) as string);
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      publicExponent: 0x10001,
+    });
+    await writePrivate(
+      this.keyFile(alias),
+      privateKey.export({ format: 'pem', type: 'pkcs8' }) as string,
+    );
     return new Uint8Array(publicKey.export({ format: 'der', type: 'pkcs1' }));
   }
 

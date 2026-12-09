@@ -2,13 +2,7 @@ import type { TVCapabilities } from './TVCapabilities';
 
 /** Plataforma de software detectada na TV (não confundir com a marca). */
 export type TVPlatform =
-  | 'android-tv'
-  | 'google-tv'
-  | 'roku'
-  | 'tizen'
-  | 'webos'
-  | 'bravia'
-  | 'unknown';
+  'android-tv' | 'google-tv' | 'roku' | 'tizen' | 'webos' | 'bravia' | 'unknown';
 
 /** Identificador de protocolo implementado pelo app. */
 export type ProtocolId = 'android-tv-remote-v2' | 'samsung-tizen' | 'lg-webos' | 'sony-bravia-ip';

@@ -1,4 +1,8 @@
-import { isPrivateIPv4, manualHostSchema, storedDeviceSchema } from '@/services/storage/deviceSchema';
+import {
+  isPrivateIPv4,
+  manualHostSchema,
+  storedDeviceSchema,
+} from '@/services/storage/deviceSchema';
 
 describe('validação de IP manual', () => {
   it.each(['192.168.0.50', '10.0.0.2', '172.16.5.4', '172.31.255.254'])('aceita %s', (ip) => {
@@ -24,7 +28,9 @@ describe('storedDeviceSchema', () => {
     host: '192.168.0.50',
     platform: 'google-tv',
     protocol: 'android-tv-remote-v2',
-    services: [{ type: '_androidtvremote2._tcp', host: '192.168.0.50', port: 6466, source: 'mdns' }],
+    services: [
+      { type: '_androidtvremote2._tcp', host: '192.168.0.50', port: 6466, source: 'mdns' },
+    ],
     paired: true,
     createdAt: '2026-12-09T00:00:00.000Z',
   };

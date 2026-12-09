@@ -14,7 +14,13 @@ import { MockTransport } from './MockTransport';
 
 export function jwkModExp(key: KeyObject): { n: Uint8Array; e: Uint8Array } {
   const jwk = key.export({ format: 'jwk' });
-  const b64url = (s: string) => base64ToBytes(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '='));
+  const b64url = (s: string) =>
+    base64ToBytes(
+      s
+        .replace(/-/g, '+')
+        .replace(/_/g, '/')
+        .padEnd(Math.ceil(s.length / 4) * 4, '='),
+    );
   return { n: b64url(jwk.n!), e: b64url(jwk.e!) };
 }
 
@@ -35,7 +41,13 @@ export function validCodeFor(client: KeyObject, server: KeyObject): string {
   const s = jwkModExp(server);
   for (let i = 0; i < 0x10000; i++) {
     const tail = Buffer.from([(i >> 8) & 255, i & 255]);
-    const h = createHash('sha256').update(c.n).update(c.e).update(s.n).update(s.e).update(tail).digest();
+    const h = createHash('sha256')
+      .update(c.n)
+      .update(c.e)
+      .update(s.n)
+      .update(s.e)
+      .update(tail)
+      .digest();
     return (h[0]!.toString(16).padStart(2, '0') + tail.toString('hex')).toUpperCase();
   }
   throw new Error('inalcançável');
@@ -48,23 +60,53 @@ export function createPairingTv(opts: FakeTvOptions): MockTransport & { pairedSe
     onWrite: (tv, data) => {
       for (const msg of deframer.push(data)) {
         const r = new ProtoReader(msg);
-        if (r.has(10)) tv.deliver(frame(ok(new ProtoWriter()).message(11, (m) => m.string(1, 'TCL TV')).finish()));
-        else if (r.has(20)) tv.deliver(frame(ok(new ProtoWriter()).message(20, (m) => m.message(1, (e) => e.uint(1, 3).uint(2, 6)).uint(3, 1)).finish()));
-        else if (r.has(30)) tv.deliver(frame(ok(new ProtoWriter()).message(31, () => undefined).finish()));
+        if (r.has(10))
+          tv.deliver(
+            frame(
+              ok(new ProtoWriter())
+                .message(11, (m) => m.string(1, 'TCL TV'))
+                .finish(),
+            ),
+          );
+        else if (r.has(20))
+          tv.deliver(
+            frame(
+              ok(new ProtoWriter())
+                .message(20, (m) => m.message(1, (e) => e.uint(1, 3).uint(2, 6)).uint(3, 1))
+                .finish(),
+            ),
+          );
+        else if (r.has(30))
+          tv.deliver(
+            frame(
+              ok(new ProtoWriter())
+                .message(31, () => undefined)
+                .finish(),
+            ),
+          );
         else if (r.has(40)) {
           const secret = r.message(40)!.bytes(1)!;
           const c = jwkModExp(opts.clientPublicKey);
           const s = jwkModExp(opts.serverPublicKey);
           const code = opts.code ?? validCodeFor(opts.clientPublicKey, opts.serverPublicKey);
           const expected = createHash('sha256')
-            .update(c.n).update(c.e).update(s.n).update(s.e)
+            .update(c.n)
+            .update(c.e)
+            .update(s.n)
+            .update(s.e)
             .update(Buffer.from(code.slice(2), 'hex'))
             .digest();
           if (opts.rejectSecret || !expected.equals(Buffer.from(secret))) {
             tv.deliver(frame(new ProtoWriter().uint(1, 2).uint(2, 402).finish()));
           } else {
             (t as MockTransport & { pairedSecret?: Buffer }).pairedSecret = expected;
-            tv.deliver(frame(ok(new ProtoWriter()).message(41, (m) => m.bytes(1, expected)).finish()));
+            tv.deliver(
+              frame(
+                ok(new ProtoWriter())
+                  .message(41, (m) => m.bytes(1, expected))
+                  .finish(),
+              ),
+            );
           }
         }
       }
@@ -91,7 +133,13 @@ export function createRemoteTv(opts: RemoteTvOptions = {}) {
           new ProtoWriter()
             .message(1, (m) =>
               m.uint(1, opts.features ?? 622).message(2, (d) =>
-                d.string(1, opts.model ?? '50P635').string(2, opts.vendor ?? 'TCL').uint(3, 1).string(4, '1').string(5, 'com.google.android.tv.remote.service').string(6, '5.2.473254133'),
+                d
+                  .string(1, opts.model ?? '50P635')
+                  .string(2, opts.vendor ?? 'TCL')
+                  .uint(3, 1)
+                  .string(4, '1')
+                  .string(5, 'com.google.android.tv.remote.service')
+                  .string(6, '5.2.473254133'),
               ),
             )
             .finish(),
@@ -101,10 +149,17 @@ export function createRemoteTv(opts: RemoteTvOptions = {}) {
     onWrite: (tv, data) => {
       for (const msg of deframer.push(data)) {
         const r = new ProtoReader(msg);
-        if (r.has(1)) tv.deliver(frame(new ProtoWriter().message(2, (m) => m.uint(1, 622)).finish()));
+        if (r.has(1))
+          tv.deliver(frame(new ProtoWriter().message(2, (m) => m.uint(1, 622)).finish()));
         else if (r.has(2)) {
           tv.deliver(frame(new ProtoWriter().message(40, (m) => m.bool(1, true)).finish()));
-          tv.deliver(frame(new ProtoWriter().message(50, (m) => m.uint(6, 100).uint(7, 15).bool(8, false)).finish()));
+          tv.deliver(
+            frame(
+              new ProtoWriter()
+                .message(50, (m) => m.uint(6, 100).uint(7, 15).bool(8, false))
+                .finish(),
+            ),
+          );
         } else if (r.has(9)) pongs.push(r.message(9)!.uint(1));
         else if (r.has(10)) {
           const k = r.message(10)!;

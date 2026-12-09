@@ -50,7 +50,9 @@ export interface DecodedPairingMessage {
 }
 
 function envelope(build: (w: ProtoWriter) => void): Uint8Array {
-  const w = new ProtoWriter().uint(F.protocolVersion, PROTOCOL_VERSION).uint(F.status, PairingStatus.OK);
+  const w = new ProtoWriter()
+    .uint(F.protocolVersion, PROTOCOL_VERSION)
+    .uint(F.status, PairingStatus.OK);
   build(w);
   return w.finish();
 }
@@ -83,7 +85,11 @@ export function decodePairingMessage(bytes: Uint8Array): DecodedPairingMessage {
   const r = new ProtoReader(bytes);
   const base = { protocolVersion: r.uint(F.protocolVersion), status: r.uint(F.status) };
   if (r.has(F.pairingRequestAck)) {
-    return { ...base, kind: 'pairingRequestAck', serverName: r.message(F.pairingRequestAck)?.string(1) };
+    return {
+      ...base,
+      kind: 'pairingRequestAck',
+      serverName: r.message(F.pairingRequestAck)?.string(1),
+    };
   }
   if (r.has(F.pairingOption)) return { ...base, kind: 'pairingOption' };
   if (r.has(F.pairingConfigurationAck)) return { ...base, kind: 'pairingConfigurationAck' };

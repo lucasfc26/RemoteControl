@@ -27,7 +27,13 @@ function makeProtocol(transports: (() => MockTransport)[], secrets = new MemoryS
     },
     identity: new ClientIdentityService(new MemoryKeyProvider(), nodeRandom, 'cli'),
     secrets,
-    settings: { minKeyIntervalMs: 0, connectTimeoutMs: 1000, reconnectBaseDelayMs: 5, reconnectMaxDelayMs: 10, maxReconnectAttempts: 3 },
+    settings: {
+      minKeyIntervalMs: 0,
+      connectTimeoutMs: 1000,
+      reconnectBaseDelayMs: 5,
+      reconnectMaxDelayMs: 10,
+      maxReconnectAttempts: 3,
+    },
   });
   live.push(protocol);
   return { protocol, created, secrets };
@@ -90,7 +96,9 @@ describe('AndroidTVProtocol', () => {
     const caps = protocol.getCapabilities();
     expect(caps.textInput).toBe(false);
     expect(caps.appLaunch).toBe(false);
-    await expect(protocol.launchApp('https://x')).rejects.toMatchObject({ code: 'UNSUPPORTED_COMMAND' });
+    await expect(protocol.launchApp('https://x')).rejects.toMatchObject({
+      code: 'UNSUPPORTED_COMMAND',
+    });
   });
 
   it('entrada de texto exige campo ativo na TV', async () => {
@@ -104,7 +112,10 @@ describe('AndroidTVProtocol', () => {
   it('responde aos pings da TV', async () => {
     const tv = createRemoteTv();
     const session = new AndroidTVRemoteSession(tv, {
-      host: 'h', clientIdentityAlias: 'a', pinnedServerCertSha256: PIN, timeoutMs: 1000,
+      host: 'h',
+      clientIdentityAlias: 'a',
+      pinnedServerCertSha256: PIN,
+      timeoutMs: 1000,
     });
     await session.connect();
     tv.deliver(Uint8Array.of(8, 66, 6, 8, 25, 16, 186, 223, 1));
@@ -116,7 +127,11 @@ describe('AndroidTVProtocol', () => {
   it('detecta TV sem resposta por inatividade', async () => {
     const tv = createRemoteTv();
     const session = new AndroidTVRemoteSession(tv, {
-      host: 'h', clientIdentityAlias: 'a', pinnedServerCertSha256: PIN, timeoutMs: 1000, inactivityTimeoutMs: 50,
+      host: 'h',
+      clientIdentityAlias: 'a',
+      pinnedServerCertSha256: PIN,
+      timeoutMs: 1000,
+      inactivityTimeoutMs: 50,
     });
     const closed = new Promise((r) => session.events.on('closed', r));
     await session.connect();
@@ -127,7 +142,10 @@ describe('AndroidTVProtocol', () => {
   it('reconecta automaticamente após queda da rede', async () => {
     const secrets = new MemorySecretStore();
     await secrets.set(pinKey('tv-1'), PIN);
-    const { protocol, created } = makeProtocol([() => createRemoteTv(), () => createRemoteTv()], secrets);
+    const { protocol, created } = makeProtocol(
+      [() => createRemoteTv(), () => createRemoteTv()],
+      secrets,
+    );
     const states: string[] = [];
     protocol.onStateChange((s) => states.push(s));
     await protocol.connect();
@@ -141,7 +159,8 @@ describe('AndroidTVProtocol', () => {
   it('desiste após o limite de tentativas e informa erro', async () => {
     const secrets = new MemorySecretStore();
     await secrets.set(pinKey('tv-1'), PIN);
-    const down = () => new MockTransport({ connectError: new TransportError('fora', 'UNREACHABLE') });
+    const down = () =>
+      new MockTransport({ connectError: new TransportError('fora', 'UNREACHABLE') });
     const { protocol, created } = makeProtocol([() => createRemoteTv(), down], secrets);
     await protocol.connect();
     created[0]!.drop(new TransportError('queda', 'UNREACHABLE'));
@@ -153,7 +172,8 @@ describe('AndroidTVProtocol', () => {
   it('certificado da TV diferente do fixado não reconecta e pede ação', async () => {
     const secrets = new MemorySecretStore();
     await secrets.set(pinKey('tv-1'), PIN);
-    const mismatch = () => new MockTransport({ connectError: new TransportError('cert', 'CERT_MISMATCH') });
+    const mismatch = () =>
+      new MockTransport({ connectError: new TransportError('cert', 'CERT_MISMATCH') });
     const { protocol } = makeProtocol([mismatch], secrets);
     await expect(protocol.connect()).rejects.toMatchObject({ code: 'CERTIFICATE_MISMATCH' });
     expect(protocol.getState()).toBe('error');
@@ -162,7 +182,8 @@ describe('AndroidTVProtocol', () => {
   it('handshake TLS recusado indica que é preciso parear de novo', async () => {
     const secrets = new MemorySecretStore();
     await secrets.set(pinKey('tv-1'), PIN);
-    const rejected = () => new MockTransport({ connectError: new TransportError('handshake', 'TLS') });
+    const rejected = () =>
+      new MockTransport({ connectError: new TransportError('handshake', 'TLS') });
     const { protocol } = makeProtocol([rejected], secrets);
     await expect(protocol.connect()).rejects.toMatchObject({ code: 'PAIRING_REQUIRED' });
     expect(protocol.getState()).toBe('pairing-required');
@@ -171,7 +192,10 @@ describe('AndroidTVProtocol', () => {
   it('desconectar manualmente não dispara reconexão', async () => {
     const secrets = new MemorySecretStore();
     await secrets.set(pinKey('tv-1'), PIN);
-    const { protocol, created } = makeProtocol([() => createRemoteTv(), () => createRemoteTv()], secrets);
+    const { protocol, created } = makeProtocol(
+      [() => createRemoteTv(), () => createRemoteTv()],
+      secrets,
+    );
     await protocol.connect();
     await protocol.disconnect();
     await new Promise((r) => setTimeout(r, 50));

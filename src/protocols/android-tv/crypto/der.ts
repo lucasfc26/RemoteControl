@@ -36,7 +36,8 @@ export const seq = (...items: Uint8Array[]) => tlv(Tag.SEQUENCE, concatBytes(...
 export const set = (...items: Uint8Array[]) => tlv(Tag.SET, concatBytes(...items));
 export const derNull = () => Uint8Array.of(Tag.NULL, 0);
 export const utf8String = (s: string) => tlv(Tag.UTF8_STRING, utf8Encode(s));
-export const bitString = (bytes: Uint8Array) => tlv(Tag.BIT_STRING, concatBytes(Uint8Array.of(0), bytes));
+export const bitString = (bytes: Uint8Array) =>
+  tlv(Tag.BIT_STRING, concatBytes(Uint8Array.of(0), bytes));
 
 /** INTEGER positivo a partir de bytes big-endian sem sinal. */
 export function unsignedInteger(bytes: Uint8Array): Uint8Array {

@@ -52,7 +52,8 @@ export class CommandQueue {
     if (this.running) return;
     this.running = true;
     const now = this.options.now ?? Date.now;
-    const sleep = this.options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+    const sleep =
+      this.options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
     try {
       while (this.queue.length > 0) {
         const wait = this.lastRunAt + this.options.minIntervalMs - now();

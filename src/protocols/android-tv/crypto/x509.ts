@@ -78,7 +78,9 @@ export interface SelfSignedCertificateOptions {
   sign: (tbs: Uint8Array) => Promise<Uint8Array>;
 }
 
-export async function createSelfSignedCertificate(opts: SelfSignedCertificateOptions): Promise<Uint8Array> {
+export async function createSelfSignedCertificate(
+  opts: SelfSignedCertificateOptions,
+): Promise<Uint8Array> {
   const sigAlg = seq(oid(OID_SHA256_WITH_RSA), derNull());
   const name = seq(set(seq(oid(OID_COMMON_NAME), utf8String(opts.commonName))));
   const spki = seq(
@@ -99,7 +101,8 @@ export async function createSelfSignedCertificate(opts: SelfSignedCertificateOpt
 }
 
 export function certificateToPem(der: Uint8Array, toBase64: (b: Uint8Array) => string): string {
-  const b64 = toBase64(der).replace(/(.{64})/g, '$1\n').trimEnd();
+  const b64 = toBase64(der)
+    .replace(/(.{64})/g, '$1\n')
+    .trimEnd();
   return `-----BEGIN CERTIFICATE-----\n${b64}\n-----END CERTIFICATE-----\n`;
 }
-

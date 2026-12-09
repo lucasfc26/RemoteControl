@@ -24,7 +24,15 @@ import {
   type DecodedPairingMessage,
 } from '../proto/pairingMessages';
 
-export type PairingPhase = 'idle' | 'connecting' | 'negotiating' | 'awaiting-code' | 'verifying' | 'paired' | 'failed' | 'cancelled';
+export type PairingPhase =
+  | 'idle'
+  | 'connecting'
+  | 'negotiating'
+  | 'awaiting-code'
+  | 'verifying'
+  | 'paired'
+  | 'failed'
+  | 'cancelled';
 
 export interface PairingResult {
   /** Impressão digital SHA-256 do certificado da TV, para fixação. */
@@ -114,7 +122,11 @@ export class AndroidTVPairingSession {
     this.secretAck = deferred<void>();
     try {
       await this.send(encodePairingSecret(result.secret));
-      await withTimeout(this.secretAck.promise, this.options.timeoutMs, 'confirmação do pareamento');
+      await withTimeout(
+        this.secretAck.promise,
+        this.options.timeoutMs,
+        'confirmação do pareamento',
+      );
     } catch (e) {
       await this.fail();
       throw toProtocolError(e);
@@ -158,7 +170,8 @@ export class AndroidTVPairingSession {
 
   private async handleMessage(msg: DecodedPairingMessage): Promise<void> {
     if (msg.status !== PairingStatus.OK) {
-      const code = msg.status === PairingStatus.BAD_SECRET ? 'INVALID_PAIRING_CODE' : 'PAIRING_REJECTED';
+      const code =
+        msg.status === PairingStatus.BAD_SECRET ? 'INVALID_PAIRING_CODE' : 'PAIRING_REJECTED';
       this.rejectAll(
         new ProtocolError(
           code === 'INVALID_PAIRING_CODE'
@@ -195,7 +208,9 @@ export class AndroidTVPairingSession {
   private handleClose(error?: TransportError): void {
     if (this.phase === 'paired' || this.phase === 'cancelled') return;
     this.rejectAll(
-      error ? toProtocolError(error) : new ProtocolError('A TV encerrou o pareamento.', 'PAIRING_REJECTED'),
+      error
+        ? toProtocolError(error)
+        : new ProtocolError('A TV encerrou o pareamento.', 'PAIRING_REJECTED'),
     );
   }
 
@@ -223,7 +238,12 @@ export class AndroidTVPairingSession {
 
 export function toProtocolError(e: unknown): ProtocolError {
   if (e instanceof ProtocolError) return e;
-  if (e && typeof e === 'object' && 'code' in e && (e as { name?: string }).name === 'TransportError') {
+  if (
+    e &&
+    typeof e === 'object' &&
+    'code' in e &&
+    (e as { name?: string }).name === 'TransportError'
+  ) {
     const te = e as TransportError;
     switch (te.code) {
       case 'TIMEOUT':

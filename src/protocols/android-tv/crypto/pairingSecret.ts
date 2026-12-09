@@ -23,8 +23,7 @@ export function normalizePairingCode(input: string): string {
 }
 
 export type PairingSecretResult =
-  | { ok: true; secret: Uint8Array }
-  | { ok: false; reason: 'INVALID_FORMAT' | 'CHECKSUM_MISMATCH' };
+  { ok: true; secret: Uint8Array } | { ok: false; reason: 'INVALID_FORMAT' | 'CHECKSUM_MISMATCH' };
 
 export function computePairingSecret(
   client: RsaPublicKey,
@@ -35,7 +34,13 @@ export function computePairingSecret(
   if (!PAIRING_CODE_REGEX.test(normalized)) return { ok: false, reason: 'INVALID_FORMAT' };
   const codeBytes = hexToBytes(normalized);
   const secret = sha256(
-    concatBytes(client.modulus, client.exponent, server.modulus, server.exponent, codeBytes.slice(1)),
+    concatBytes(
+      client.modulus,
+      client.exponent,
+      server.modulus,
+      server.exponent,
+      codeBytes.slice(1),
+    ),
   );
   if (secret[0] !== codeBytes[0]) return { ok: false, reason: 'CHECKSUM_MISMATCH' };
   return { ok: true, secret };

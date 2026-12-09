@@ -61,7 +61,13 @@ type Events = {
  * limitação de frequência e detecção de desconexão por inatividade.
  */
 export class AndroidTVProtocol
-  implements TVRemoteProtocol, VolumeControl, PowerControl, TextInput, ApplicationLauncher, PairableProtocol
+  implements
+    TVRemoteProtocol,
+    VolumeControl,
+    PowerControl,
+    TextInput,
+    ApplicationLauncher,
+    PairableProtocol
 {
   readonly id = 'android-tv-remote-v2';
   private readonly events = new Emitter<Events>();
@@ -90,7 +96,10 @@ export class AndroidTVProtocol
       remotePort: REMOTE_PORT,
       ...deps.settings,
     };
-    this.queue = new CommandQueue({ minIntervalMs: this.settings.minKeyIntervalMs, maxQueueLength: 20 });
+    this.queue = new CommandQueue({
+      minIntervalMs: this.settings.minKeyIntervalMs,
+      maxQueueLength: 20,
+    });
   }
 
   // ---------- TVRemoteProtocol ----------
@@ -131,7 +140,11 @@ export class AndroidTVProtocol
     const session = this.requireSession();
     const code = ANDROID_KEYCODES[key];
     const direction =
-      action === 'LONG_START' ? KeyDirection.START_LONG : action === 'LONG_END' ? KeyDirection.END_LONG : KeyDirection.SHORT;
+      action === 'LONG_START'
+        ? KeyDirection.START_LONG
+        : action === 'LONG_END'
+          ? KeyDirection.END_LONG
+          : KeyDirection.SHORT;
     await this.queue.enqueue({
       // Início/fim de long press nunca são descartados para não deixar tecla "presa".
       dedupeKey: action === 'SHORT' ? `SHORT:${key}` : undefined,
@@ -211,7 +224,11 @@ export class AndroidTVProtocol
     this.pairingSession = new AndroidTVPairingSession(
       this.deps.transportFactory(),
       identity,
-      { host: this.device.host, port: this.settings.pairingPort, timeoutMs: this.settings.connectTimeoutMs },
+      {
+        host: this.device.host,
+        port: this.settings.pairingPort,
+        timeoutMs: this.settings.connectTimeoutMs,
+      },
       (phase) => this.events.emit('pairing', phase),
     );
     try {
@@ -224,7 +241,8 @@ export class AndroidTVProtocol
   }
 
   async submitPairingCode(code: string): Promise<void> {
-    if (!this.pairingSession) throw new ProtocolError('Inicie o pareamento primeiro.', 'PAIRING_REQUIRED');
+    if (!this.pairingSession)
+      throw new ProtocolError('Inicie o pareamento primeiro.', 'PAIRING_REQUIRED');
     const result = await this.pairingSession.submitCode(code);
     this.pairingSession = undefined;
     await this.deps.secrets.set(pinKey(this.device.id), result.serverCertSha256);
@@ -306,15 +324,27 @@ export class AndroidTVProtocol
     for (let attempt = 1; attempt <= this.settings.maxReconnectAttempts; attempt++) {
       if (this.userDisconnected) return;
       this.setState('reconnecting', lastError);
-      await delay(backoffDelay(attempt, this.settings.reconnectBaseDelayMs, this.settings.reconnectMaxDelayMs));
+      await delay(
+        backoffDelay(
+          attempt,
+          this.settings.reconnectBaseDelayMs,
+          this.settings.reconnectMaxDelayMs,
+        ),
+      );
       if (this.userDisconnected) return;
       try {
         await this.openSession(true);
         return;
       } catch (e) {
         lastError = e as Error;
-        if ((e as ProtocolError).code === 'PAIRING_REQUIRED' || (e as ProtocolError).code === 'CERTIFICATE_MISMATCH') {
-          this.setState((e as ProtocolError).code === 'PAIRING_REQUIRED' ? 'pairing-required' : 'error', lastError);
+        if (
+          (e as ProtocolError).code === 'PAIRING_REQUIRED' ||
+          (e as ProtocolError).code === 'CERTIFICATE_MISMATCH'
+        ) {
+          this.setState(
+            (e as ProtocolError).code === 'PAIRING_REQUIRED' ? 'pairing-required' : 'error',
+            lastError,
+          );
           return;
         }
       }

@@ -9,7 +9,11 @@ import * as net from 'net';
 import * as tls from 'tls';
 
 import { AndroidTVProtocol } from '@/protocols/android-tv';
-import { certificateToPem, createSelfSignedCertificate, parsePkcs1PublicKey } from '@/protocols/android-tv/crypto/x509';
+import {
+  certificateToPem,
+  createSelfSignedCertificate,
+  parsePkcs1PublicKey,
+} from '@/protocols/android-tv/crypto/x509';
 import { ClientIdentityService } from '@/services/security/ClientIdentityService';
 import { bytesToBase64 } from '@/utils/bytes';
 
@@ -22,13 +26,20 @@ async function tvIdentity() {
   const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const der = await createSelfSignedCertificate({
     commonName: 'TCL TV',
-    publicKey: parsePkcs1PublicKey(new Uint8Array(pair.publicKey.export({ format: 'der', type: 'pkcs1' }))),
+    publicKey: parsePkcs1PublicKey(
+      new Uint8Array(pair.publicKey.export({ format: 'der', type: 'pkcs1' })),
+    ),
     serialNumber: Uint8Array.of(7),
     notBefore: new Date(Date.now() - 1000),
     notAfter: new Date(Date.now() + 86400_000),
     sign: async (tbs) => new Uint8Array(sign('sha256', tbs, pair.privateKey)),
   });
-  return { ...pair, der, keyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs8' }) as string, certPem: certificateToPem(der, bytesToBase64) };
+  return {
+    ...pair,
+    der,
+    keyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs8' }) as string,
+    certPem: certificateToPem(der, bytesToBase64),
+  };
 }
 
 /** Liga um socket TLS ao simulador (MockTransport do lado TV). */
@@ -49,9 +60,23 @@ describe('ponta a ponta sobre TLS (simulador)', () => {
     const code = validCodeFor(clientPub, tv.publicKey);
     const remoteTvs: ReturnType<typeof createRemoteTv>[] = [];
 
-    const serverOpts = { key: tv.keyPem, cert: tv.certPem, requestCert: true, rejectUnauthorized: false };
-    const pairingServer = tls.createServer(serverOpts, (s) =>
-      void bridge(s, createPairingTv({ serverCertDer: tv.der, serverPublicKey: tv.publicKey, clientPublicKey: clientPub })),
+    const serverOpts = {
+      key: tv.keyPem,
+      cert: tv.certPem,
+      requestCert: true,
+      rejectUnauthorized: false,
+    };
+    const pairingServer = tls.createServer(
+      serverOpts,
+      (s) =>
+        void bridge(
+          s,
+          createPairingTv({
+            serverCertDer: tv.der,
+            serverPublicKey: tv.publicKey,
+            clientPublicKey: clientPub,
+          }),
+        ),
     );
     const remoteServer = tls.createServer(serverOpts, (s) => {
       const r = createRemoteTv();

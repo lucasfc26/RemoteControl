@@ -172,7 +172,9 @@ export class ProtoReader {
 
   repeatedMessages(field: number): ProtoReader[] {
     return this.fields
-      .filter((f): f is Extract<ProtoField, { wire: 2 }> => f.field === field && f.wire === WireType.LEN)
+      .filter(
+        (f): f is Extract<ProtoField, { wire: 2 }> => f.field === field && f.wire === WireType.LEN,
+      )
       .map((f) => new ProtoReader(f.value));
   }
 

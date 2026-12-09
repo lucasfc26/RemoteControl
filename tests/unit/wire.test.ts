@@ -1,4 +1,9 @@
-import { decodeVarint, encodeVarint, ProtoReader, ProtoWriter } from '@/protocols/android-tv/proto/wire';
+import {
+  decodeVarint,
+  encodeVarint,
+  ProtoReader,
+  ProtoWriter,
+} from '@/protocols/android-tv/proto/wire';
 
 describe('varint', () => {
   it.each([
@@ -40,7 +45,24 @@ describe('ProtoWriter/ProtoReader', () => {
   });
 
   it('ignora campos desconhecidos (fixed32/64)', () => {
-    const bytes = Uint8Array.of((5 << 3) | 5, 1, 2, 3, 4, (6 << 3) | 1, 1, 2, 3, 4, 5, 6, 7, 8, 8, 7);
+    const bytes = Uint8Array.of(
+      (5 << 3) | 5,
+      1,
+      2,
+      3,
+      4,
+      (6 << 3) | 1,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      8,
+      7,
+    );
     const r = new ProtoReader(bytes);
     expect(r.uint(1)).toBe(7);
   });

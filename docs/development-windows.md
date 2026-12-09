@@ -65,7 +65,22 @@ New-NetFirewallRule -DisplayName "Expo Metro 8081" -Direction Inbound -Protocol 
 
 Alternativa sem mexer no firewall: `npm run start:tunnel` (o Expo pedirá para instalar `@expo/ngrok`; o tráfego do bundle passa por um túnel externo, apenas durante o desenvolvimento).
 
-## 6. Testes de integração com a TV (a partir da Etapa 6)
+## 6. Harness: testar o protocolo contra a TV real pelo PC
+
+O mesmo código de protocolo do app roda no Node (TLS do Node no lugar do módulo Swift). Chave, certificado e pin da TV ficam em `%USERPROFILE%\.smart-remote-dev`.
+
+```powershell
+npm run harness -- discover                 # mDNS por 10 s
+npm run harness -- pair 192.168.0.50        # digite o código de 6 caracteres exibido na TV
+npm run harness -- info 192.168.0.50        # conecta e mostra recursos, volume e app atual
+npm run harness -- key 192.168.0.50 HOME    # envia uma tecla (`--hold 1500` segura por 1,5 s)
+npm run harness -- text 192.168.0.50 "ola"  # digita no campo de texto focado na TV
+npm run harness -- forget 192.168.0.50      # apaga o pin salvo
+```
+
+O Windows pode pedir para liberar o Node no firewall na primeira descoberta; permita em redes **Privadas**.
+
+## 7. Testes de integração com a TV
 
 ```powershell
 $env:TV_HOST = "192.168.0.50"   # IP da TCL

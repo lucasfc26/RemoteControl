@@ -28,7 +28,7 @@ npm run prebuild:ios          # gera ios/ a partir de app.config.ts (não editar
 npx expo run:ios --device     # compila, assina e instala no iPhone conectado
 ```
 
-Se a assinatura falhar, abra `ios/SmartRemote.xcworkspace` no Xcode, selecione o target **SmartRemote > Signing & Capabilities**, marque *Automatically manage signing*, escolha o seu **Personal Team** e, se o identificador já existir, troque `ios.bundleIdentifier` em `app.config.ts` (ex.: `com.seunome.smartremote`) e rode `npm run prebuild:ios` de novo. Depois, ▶︎ Run com o iPhone selecionado.
+Se a assinatura falhar, abra `ios/SmartRemote.xcworkspace` no Xcode, selecione o target **SmartRemote > Signing & Capabilities**, marque _Automatically manage signing_, escolha o seu **Personal Team** e, se o identificador já existir, troque `ios.bundleIdentifier` em `app.config.ts` (ex.: `com.seunome.smartremote`) e rode `npm run prebuild:ios` de novo. Depois, ▶︎ Run com o iPhone selecionado.
 
 Primeira execução: **Ajustes > Geral > VPN e Gerenciamento de Dispositivos** → confiar no seu certificado de desenvolvedor.
 
@@ -48,3 +48,13 @@ Primeira execução: **Ajustes > Geral > VPN e Gerenciamento de Dispositivos** �
 ## 6. Permissão de Rede Local
 
 Na primeira busca de TVs o iOS mostra o alerta "Smart Remote gostaria de encontrar dispositivos na rede local". Se negar por engano: **Ajustes > Privacidade e Segurança > Rede Local > Smart Remote**. O simulador não reproduz esse alerta; teste sempre no iPhone.
+
+## 7. Módulo nativo (Swift)
+
+O código nativo fica em `modules/smart-remote-native/ios` e é incluído automaticamente pelo `npm run prebuild:ios` (autolinking de módulo Expo local):
+
+- `TLSConnections.swift`: `NWConnection` com TLS, certificado de cliente do Keychain e verificação do certificado da TV pelo SHA-256 fixado no pareamento.
+- `KeychainStore.swift`: chave RSA 2048 e certificado do app (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`), pins e segredos.
+- `BonjourDiscovery.swift`: `NWBrowser` para `_androidtvremote2._tcp` e `_googlecast._tcp`.
+
+Esse Swift ainda não foi compilado (o container de desenvolvimento não tem Xcode). Se a primeira compilação falhar, copie a mensagem de erro do Xcode para que ela seja corrigida.

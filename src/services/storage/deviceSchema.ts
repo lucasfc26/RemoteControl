@@ -4,7 +4,10 @@ import { REMOTE_KEYS } from '@/protocols/core';
 
 const ipv4 = z
   .string()
-  .regex(/^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/, 'IPv4 inválido');
+  .regex(
+    /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/,
+    'IPv4 inválido',
+  );
 
 /** Endereço digitado manualmente pelo usuário. Restrito a IPv4 privado (rede local). */
 export const manualHostSchema = ipv4.refine(isPrivateIPv4, {

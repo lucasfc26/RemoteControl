@@ -9,7 +9,11 @@
 import { AndroidTVProtocol } from '@/protocols/android-tv';
 import { ClientIdentityService } from '@/services/security/ClientIdentityService';
 
-import { NodeFileKeyProvider, NodeFileSecretStore, nodeRandomBytes } from '../../../tools/node/NodeDevStore';
+import {
+  NodeFileKeyProvider,
+  NodeFileSecretStore,
+  nodeRandomBytes,
+} from '../../../tools/node/NodeDevStore';
 import { NodeTlsTransport } from '../../../tools/node/NodeTlsTransport';
 import { createNodeProtocol } from '../../../tools/node/createNodeProtocol';
 
@@ -57,7 +61,12 @@ describeReal(`Android TV Remote v2 em ${TV_HOST ?? '(TV_HOST não definido)'}`, 
       {
         transportFactory: () => new NodeTlsTransport((a) => keys.pem(a)),
         identity: new ClientIdentityService(keys, nodeRandomBytes, 'harness-client'),
-        secrets: { ...wrongPins, get: async () => '00'.repeat(32), set: async () => undefined, remove: async () => undefined },
+        secrets: {
+          ...wrongPins,
+          get: async () => '00'.repeat(32),
+          set: async () => undefined,
+          remove: async () => undefined,
+        },
         settings: { autoReconnect: false },
       },
     );

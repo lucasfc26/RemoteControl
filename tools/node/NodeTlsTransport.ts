@@ -54,7 +54,10 @@ export class NodeTlsTransport implements SecureTransport {
         servername: '',
       });
       this.socket = socket;
-      const timer = setTimeout(() => fail(new TransportError('Tempo esgotado ao conectar.', 'TIMEOUT')), options.timeoutMs);
+      const timer = setTimeout(
+        () => fail(new TransportError('Tempo esgotado ao conectar.', 'TIMEOUT')),
+        options.timeoutMs,
+      );
 
       socket.once('secureConnect', () => {
         clearTimeout(timer);
@@ -64,13 +67,17 @@ export class NodeTlsTransport implements SecureTransport {
         if (options.pinnedServerCertSha256) {
           const actual = createHash('sha256').update(raw).digest('hex');
           if (actual !== options.pinnedServerCertSha256.toLowerCase()) {
-            return fail(new TransportError('Certificado da TV diferente do fixado.', 'CERT_MISMATCH'));
+            return fail(
+              new TransportError('Certificado da TV diferente do fixado.', 'CERT_MISMATCH'),
+            );
           }
         }
         settled = true;
         resolve();
       });
-      socket.on('data', (chunk: Buffer) => this.dataListeners.forEach((l) => l(new Uint8Array(chunk))));
+      socket.on('data', (chunk: Buffer) =>
+        this.dataListeners.forEach((l) => l(new Uint8Array(chunk))),
+      );
       socket.on('error', (err: NodeJS.ErrnoException) => {
         clearTimeout(timer);
         const te = mapNodeError(err, settled);
@@ -79,7 +86,8 @@ export class NodeTlsTransport implements SecureTransport {
       });
       socket.on('close', () => {
         clearTimeout(timer);
-        if (!settled) fail(new TransportError('A TV encerrou a conexão durante o handshake.', 'TLS'));
+        if (!settled)
+          fail(new TransportError('A TV encerrou a conexão durante o handshake.', 'TLS'));
         this.finish(this.lastError);
       });
     });
@@ -87,9 +95,12 @@ export class NodeTlsTransport implements SecureTransport {
 
   async write(data: Uint8Array): Promise<void> {
     const socket = this.socket;
-    if (!socket || this.closed || socket.destroyed) throw new TransportError('Conexão fechada.', 'CLOSED');
+    if (!socket || this.closed || socket.destroyed)
+      throw new TransportError('Conexão fechada.', 'CLOSED');
     await new Promise<void>((resolve, reject) =>
-      socket.write(data, (err) => (err ? reject(mapNodeError(err as NodeJS.ErrnoException, true)) : resolve())),
+      socket.write(data, (err) =>
+        err ? reject(mapNodeError(err as NodeJS.ErrnoException, true)) : resolve(),
+      ),
     );
   }
 
@@ -131,6 +142,7 @@ function mapNodeError(err: NodeJS.ErrnoException, afterHandshake: boolean): Tran
     EHOSTDOWN: 'UNREACHABLE',
   };
   const code: TransportErrorCode =
-    byCode[err.code ?? ''] ?? (/SSL|TLS|certificate|alert/i.test(`${err.code} ${err.message}`) ? 'TLS' : 'UNKNOWN');
+    byCode[err.code ?? ''] ??
+    (/SSL|TLS|certificate|alert/i.test(`${err.code} ${err.message}`) ? 'TLS' : 'UNKNOWN');
   return new TransportError(`${err.code ?? ''} ${err.message}`.trim(), code);
 }

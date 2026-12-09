@@ -18,7 +18,9 @@ describe('CommandQueue', () => {
     const clock = fakeClock();
     const q = new CommandQueue({ minIntervalMs: 100, maxQueueLength: 10, ...clock });
     const times: number[] = [];
-    await Promise.all([1, 2, 3].map(() => q.enqueue({ run: async () => void times.push(clock.now()) })));
+    await Promise.all(
+      [1, 2, 3].map(() => q.enqueue({ run: async () => void times.push(clock.now()) })),
+    );
     expect(times).toEqual([0, 100, 200]);
   });
 
@@ -38,7 +40,9 @@ describe('CommandQueue', () => {
 
   it('propaga falha do comando sem travar a fila', async () => {
     const q = new CommandQueue({ minIntervalMs: 0, maxQueueLength: 10, ...fakeClock() });
-    await expect(q.enqueue({ run: async () => Promise.reject(new Error('rede')) })).rejects.toThrow('rede');
+    await expect(q.enqueue({ run: async () => Promise.reject(new Error('rede')) })).rejects.toThrow(
+      'rede',
+    );
     await expect(q.enqueue({ run: async () => undefined })).resolves.toBe('sent');
   });
 

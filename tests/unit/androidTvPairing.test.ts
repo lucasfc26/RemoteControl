@@ -17,14 +17,18 @@ async function setup(opts: { rejectSecret?: boolean } = {}) {
     {
       ...keys,
       getCertificate: async () => undefined,
-      generateKeyPair: async () => new Uint8Array(server.publicKey.export({ format: 'der', type: 'pkcs1' })),
-      sign: async (_a: string, d: Uint8Array) => new Uint8Array(require('crypto').sign('sha256', d, server.privateKey)),
+      generateKeyPair: async () =>
+        new Uint8Array(server.publicKey.export({ format: 'der', type: 'pkcs1' })),
+      sign: async (_a: string, d: Uint8Array) =>
+        new Uint8Array(require('crypto').sign('sha256', d, server.privateKey)),
       storeCertificate: async () => undefined,
       deleteIdentity: async () => undefined,
     },
     nodeRandom,
     'tv',
-  ).ensure().then((i) => i.certificateDer);
+  )
+    .ensure()
+    .then((i) => i.certificateDer);
   const tv = createPairingTv({
     serverCertDer,
     serverPublicKey: server.publicKey,
@@ -33,7 +37,12 @@ async function setup(opts: { rejectSecret?: boolean } = {}) {
   });
   const code = validCodeFor(keys.publicKeyOf('cli'), server.publicKey);
   const phases: string[] = [];
-  const session = new AndroidTVPairingSession(tv, identity, { host: '192.168.0.50', timeoutMs: 2000 }, (p) => phases.push(p));
+  const session = new AndroidTVPairingSession(
+    tv,
+    identity,
+    { host: '192.168.0.50', timeoutMs: 2000 },
+    (p) => phases.push(p),
+  );
   return { session, tv, code, phases, serverCertDer };
 }
 
@@ -54,7 +63,8 @@ describe('pareamento Android TV v2', () => {
   it('código com soma errada é recusado localmente e permite nova tentativa', async () => {
     const { session, code } = await setup();
     await session.start();
-    const wrong = ((parseInt(code.slice(0, 2), 16) + 1) % 256).toString(16).padStart(2, '0') + code.slice(2);
+    const wrong =
+      ((parseInt(code.slice(0, 2), 16) + 1) % 256).toString(16).padStart(2, '0') + code.slice(2);
     await expect(session.submitCode(wrong)).rejects.toMatchObject({ code: 'INVALID_PAIRING_CODE' });
     expect(session.currentPhase).toBe('awaiting-code');
     await expect(session.submitCode(code)).resolves.toBeDefined();

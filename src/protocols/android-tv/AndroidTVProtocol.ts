@@ -43,6 +43,8 @@ export interface AndroidTVProtocolDeps {
     maxReconnectAttempts: number;
     reconnectBaseDelayMs: number;
     reconnectMaxDelayMs: number;
+    pairingPort: number;
+    remotePort: number;
   }>;
 }
 
@@ -84,6 +86,8 @@ export class AndroidTVProtocol
       maxReconnectAttempts: 5,
       reconnectBaseDelayMs: NETWORK_DEFAULTS.reconnectBaseDelayMs,
       reconnectMaxDelayMs: NETWORK_DEFAULTS.reconnectMaxDelayMs,
+      pairingPort: PAIRING_PORT,
+      remotePort: REMOTE_PORT,
       ...deps.settings,
     };
     this.queue = new CommandQueue({ minIntervalMs: this.settings.minKeyIntervalMs, maxQueueLength: 20 });
@@ -207,7 +211,7 @@ export class AndroidTVProtocol
     this.pairingSession = new AndroidTVPairingSession(
       this.deps.transportFactory(),
       identity,
-      { host: this.device.host, port: PAIRING_PORT, timeoutMs: this.settings.connectTimeoutMs },
+      { host: this.device.host, port: this.settings.pairingPort, timeoutMs: this.settings.connectTimeoutMs },
       (phase) => this.events.emit('pairing', phase),
     );
     try {
@@ -258,7 +262,7 @@ export class AndroidTVProtocol
     this.setState(isReconnect ? 'reconnecting' : 'connecting');
     const session = new AndroidTVRemoteSession(this.deps.transportFactory(), {
       host: this.device.host,
-      port: REMOTE_PORT,
+      port: this.settings.remotePort,
       clientIdentityAlias: identity.alias,
       pinnedServerCertSha256: pin,
       timeoutMs: this.settings.connectTimeoutMs,

@@ -55,7 +55,8 @@
     "test:watch": "jest --watch",
     "test:integration": "jest --config jest.integration.config.js",
     "doctor": "expo-doctor",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "harness": "tsx tools/atv-harness.ts"
   },
   "private": true,
   "engines": {

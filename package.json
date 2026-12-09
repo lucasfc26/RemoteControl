@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@noble/hashes": "^2.5.0",
     "expo": "~58.1.2",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.22",
@@ -32,12 +33,14 @@
     "@types/node": "^22.20.7",
     "@types/react": "~19.3.0",
     "babel-preset-expo": "^58.0.29",
+    "bonjour-service": "^1.4.4",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
     "prettier-plugin-tailwindcss": "^0.5.14",
     "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
   "scripts": {

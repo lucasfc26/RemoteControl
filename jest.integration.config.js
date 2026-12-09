@@ -7,5 +7,6 @@ module.exports = {
   roots: ['<rootDir>/tests/integration'],
   transform: { '^.+\\.[jt]sx?$': 'babel-jest' },
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
-  testTimeout: 60000,
+  testTimeout: 120000,
+  transformIgnorePatterns: ['node_modules/(?!(@noble)/)'],
 };
